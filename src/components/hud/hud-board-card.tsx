@@ -19,16 +19,19 @@ export function HudBoardCard({
   board,
   headingLevel = 2,
   eager = false,
+  className = "",
 }: {
   board: HudBoard;
   headingLevel?: 2 | 3;
   eager?: boolean;
+  /** Classes de placement ajoutées par la grille (étendue de colonnes). */
+  className?: string;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
     <article
-      className="group relative flex min-w-0 flex-col border border-line bg-panel motion-safe:transition-colors hover:border-accent has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent"
+      className={`group relative flex min-w-0 flex-col border border-line bg-panel motion-safe:transition-colors hover:border-accent has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent ${className}`}
       data-hud-board={board.slug}
     >
       <div className="relative aspect-video overflow-hidden border-b border-line bg-[#11100c]">
@@ -218,6 +221,27 @@ export function HudBoardSpotlight({ board }: { board: HudBoard }) {
   );
 }
 
+/**
+ * Étendue de chaque carte dans la grille de l'index, pour qu'aucune rangée ne
+ * laisse de case vide.
+ *
+ * En large (≥ 1024 px), grille de six colonnes : une carte en couvre deux
+ * (trois par rangée) ou trois (deux par rangée). Les rangées de deux passent
+ * en tête, où elles mettent en avant les premières planches du registre :
+ * 4 planches = 2 + 2, 5 = 2 + 3, 6 = 3 + 3, 7 = 2 + 2 + 3.
+ * En moyen (≥ 768 px), deux colonnes : si le nombre est impair, la première
+ * carte occupe toute la largeur.
+ *
+ * Classes écrites en toutes lettres : Tailwind ne génère que celles qu'il lit.
+ */
+export function hudBoardGridSpan(index: number, count: number): string {
+  const remainder = count % 3;
+  const wideCount = remainder === 2 ? 2 : remainder === 1 ? 4 : 0;
+  const lg = index < Math.min(wideCount, count) ? "lg:col-span-3" : "lg:col-span-2";
+  const md = count % 2 === 1 && index === 0 ? "md:col-span-2" : "";
+  return `${md} ${lg}`.trim();
+}
+
 export function HudBoardGrid({
   boards,
   headingLevel = 2,
@@ -228,21 +252,14 @@ export function HudBoardGrid({
   eager?: boolean;
 }) {
   return (
-    // Trois colonnes seulement quand elles tombent juste : jamais de carte
-    // orpheline sur une dernière rangée (4 planches = 2 × 2).
-    <div
-      className={
-        boards.length % 3 === 0
-          ? "grid gap-5 md:grid-cols-2 lg:grid-cols-3"
-          : "grid gap-5 md:grid-cols-2"
-      }
-    >
-      {boards.map((board) => (
+    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+      {boards.map((board, index) => (
         <HudBoardCard
           key={board.slug}
           board={board}
           headingLevel={headingLevel}
           eager={eager}
+          className={hudBoardGridSpan(index, boards.length)}
         />
       ))}
     </div>

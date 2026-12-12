@@ -333,6 +333,22 @@ body:has(.rafaleExperience) .transmission-dot {
   }
 }
 
+/* === Planche SCX26 — fondu d'entrée d'une fiche ===
+   Une fiche inactive porte `hidden` : elle est retirée de l'affichage, pas
+   rendue transparente. Le fondu (180 ms, sans déplacement) joue quand
+   l'attribut tombe. En mouvement réduit, aucune animation : la fiche est
+   affichée d'emblée à pleine opacité. */
+@keyframes scx26-fiche-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scx26-fiche:not([hidden]) {
+    animation: scx26-fiche-in 180ms ease-out both;
+  }
+}
+
 /* === Accueil — entrées courtes des panneaux ===
    Le panneau de la démonstration et l'aperçu de domaine sont remontés à
    chaque changement : leur fondu (220 ms, 4 px) et le remplissage des barres

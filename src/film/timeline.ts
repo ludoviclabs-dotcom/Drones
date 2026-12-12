@@ -81,7 +81,7 @@ const SPECS: readonly ChapterSpec[] = [
     title: "Manipuler, comparer, relier",
     durationInFrames: 360,
     caption: (d) =>
-      `${d.boards.length} planches techniques en 3D, un comparateur et le graphe des dépendances industrielles : passer du dossier à l'analyse.`,
+      `${d.boards.length} planches techniques, un comparateur et le graphe des dépendances industrielles : passer du dossier à l'analyse.`,
   },
   {
     id: "cadre",

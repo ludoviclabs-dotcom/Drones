@@ -18,6 +18,7 @@ const BOARDS = [
   },
   { name: "Thundart — inspection extérieure 3D", href: "/hud/thundart" },
   { name: "Cellule de drone — vue éclatée", href: "/hud/drone-airframe" },
+  { name: "SCX26 — Le navire comme plateforme de drones", href: "/hud/scx26" },
 ] as const;
 
 const cardOf = (page: Page, href: string) =>
@@ -274,7 +275,12 @@ test.describe("Planches techniques — point d’entrée", () => {
     const order = await page
       .locator("#instruments a[href^='/hud/']")
       .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-    expect(order).toEqual(["/hud/patriot-pac3-mse", "/hud/thundart", "/hud/drone-airframe"]);
+    expect(order).toEqual([
+      "/hud/patriot-pac3-mse",
+      "/hud/thundart",
+      "/hud/drone-airframe",
+      "/hud/scx26",
+    ]);
   });
 
   for (const board of BOARDS) {
@@ -312,23 +318,46 @@ test.describe("Planches techniques — point d’entrée", () => {
     expect(layout.minWidth).toBeGreaterThan(300);
   });
 
-  test("1440px — la grille de l’index ne laisse aucune carte orpheline", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/hud");
-    // Cartes par rangée, dans l'ordre du DOM : trois colonnes seulement quand
-    // elles tombent juste (4 planches = 2 × 2), jamais une carte seule en bas.
-    const rows = await page.evaluate(() => {
-      const counts = new Map<number, number>();
-      for (const card of document.querySelectorAll("article[data-hud-board]")) {
-        const top = Math.round(card.getBoundingClientRect().top);
-        counts.set(top, (counts.get(top) ?? 0) + 1);
+  for (const width of [1440, 800]) {
+    test(`${width}px — la grille de l’index ne laisse aucune case vide`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/hud");
+      // Rangées dans l'ordre du DOM : chacune occupe toute la largeur de la
+      // grille (5 planches = 2 + 3 en large), jamais une carte seule à côté
+      // d'un vide.
+      const layout = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll("article[data-hud-board]")];
+        const grid = cards[0].parentElement!.getBoundingClientRect();
+        const rows = new Map<number, { left: number; right: number; count: number }>();
+        for (const card of cards) {
+          const box = card.getBoundingClientRect();
+          const top = Math.round(box.top);
+          const row = rows.get(top) ?? { left: Infinity, right: -Infinity, count: 0 };
+          row.left = Math.min(row.left, box.left);
+          row.right = Math.max(row.right, box.right);
+          row.count += 1;
+          rows.set(top, row);
+        }
+        return {
+          total: cards.length,
+          rows: [...rows.values()].map((row) => ({
+            count: row.count,
+            gapLeft: Math.round(row.left - grid.left),
+            gapRight: Math.round(grid.right - row.right),
+          })),
+        };
+      });
+      expect(layout.total).toBe(BOARDS.length);
+      expect(layout.rows.length).toBeGreaterThan(1);
+      for (const row of layout.rows) {
+        expect(row.gapLeft).toBe(0);
+        expect(row.gapRight).toBe(0);
       }
-      return [...counts.values()];
+      if (width === 1440) {
+        expect(layout.rows.map((row) => row.count)).toEqual([2, 3]);
+      }
     });
-    expect(rows.reduce((sum, count) => sum + count, 0)).toBe(BOARDS.length);
-    expect(rows[0]).toBeGreaterThan(1);
-    expect(rows).toEqual(rows.map(() => rows[0]));
-  });
+  }
 });

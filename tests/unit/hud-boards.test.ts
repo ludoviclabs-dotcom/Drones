@@ -8,6 +8,7 @@ import {
   hudBoardBySlug,
 } from "@/data/hud/boards";
 import { hudBreadcrumbLd } from "@/lib/structured-data";
+import { hudBoardGridSpan } from "@/components/hud/hud-board-card";
 
 const ROOT = process.cwd();
 const PREVIEW_BUDGET_BYTES = 150 * 1024;
@@ -138,5 +139,31 @@ describe("découvrabilité", () => {
 
     const index = hudBreadcrumbLd() as { itemListElement: unknown[] };
     expect(index.itemListElement).toHaveLength(2);
+  });
+});
+
+describe("grille de l’index", () => {
+  it.each([1, 2, 3, 4, 5, 6, 7, 8])(
+    "%i planches : chaque rangée large couvre ses six colonnes",
+    (count) => {
+      const spans = Array.from({ length: count }, (_, index) =>
+        Number(/lg:col-span-(\d)/.exec(hudBoardGridSpan(index, count))?.[1]),
+      );
+      // Remplissage rangée par rangée, comme le fait la grille CSS.
+      let row = 0;
+      for (const span of spans) {
+        row += span;
+        expect(row).toBeLessThanOrEqual(6);
+        if (row === 6) row = 0;
+      }
+      // Une seule planche peut rester à moitié ; au-delà, aucune case vide.
+      if (count > 1) expect(row).toBe(0);
+    },
+  );
+
+  it("en deux colonnes, seule la première carte s’étend, et seulement si le nombre est impair", () => {
+    expect(hudBoardGridSpan(0, 5)).toContain("md:col-span-2");
+    expect(hudBoardGridSpan(1, 5)).not.toContain("md:col-span-2");
+    expect(hudBoardGridSpan(0, 4)).not.toContain("md:col-span-2");
   });
 });

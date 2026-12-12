@@ -149,6 +149,25 @@ export const HUD_BOARDS: readonly HudBoard[] = [
       height: 720,
     },
   },
+  {
+    slug: "scx26",
+    href: "/hud/scx26",
+    title: "SCX26 — Le navire comme plateforme de drones",
+    kind: "Lecture documentaire · visuel annoté",
+    summary:
+      "Une reconstruction non officielle du concept SCX26 de Naval Group, lue sous l’angle des drones : où le navire les accueille, et pour chaque repère, ce que montre la maquette et ce qui reste à confirmer.",
+    features: [
+      "1 repère · pont et hangar",
+      "Lien direct par repère",
+      "Lisible sans WebGL",
+    ],
+    preview: {
+      src: "/images/hud/scx26-preview.webp",
+      alt: "Rendu 3D de la maquette du SCX26 vue de trois-quarts arrière : pont d’envol et ses marquages au premier plan, deux îlots de superstructure au-delà.",
+      width: 1280,
+      height: 720,
+    },
+  },
 ];
 
 export function hudBoardBySlug(slug: string): HudBoard | undefined {
